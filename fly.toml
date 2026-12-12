@@ -1,5 +1,5 @@
 # Fly.io configuration
-# Deploy with: fly launch
+# Deploy with: fly launch && fly secrets set DUFFEL_API_KEY_LIVE=xxx
 
 app = "duffel-mcp"
 primary_region = "ord"
@@ -8,15 +8,23 @@ primary_region = "ord"
   dockerfile = "Dockerfile"
 
 [env]
-  PORT = "8000"
+  PORT = "8080"
+  MCP_PATH = "/mcp"
 
 [http_service]
-  internal_port = 8000
+  internal_port = 8080
   force_https = true
   auto_stop_machines = true
   auto_start_machines = true
   min_machines_running = 0
 
+  [[http_service.checks]]
+    grace_period = "15s"
+    interval = "30s"
+    method = "GET"
+    timeout = "5s"
+    path = "/healthz"
+
 [[vm]]
   size = "shared-cpu-1x"
-  memory = "256mb"
+  memory = "512mb"

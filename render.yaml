@@ -4,12 +4,11 @@
 services:
   - type: web
     name: duffel-mcp
-    runtime: python
-    buildCommand: pip install fastmcp httpx pydantic
-    startCommand: python duffel_mcp/server.py --transport sse --host 0.0.0.0 --port $PORT
+    runtime: docker
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /healthz
     envVars:
       - key: DUFFEL_API_KEY_LIVE
-        sync: false  # Set manually in dashboard
-      - key: PYTHON_VERSION
-        value: "3.11"
-    healthCheckPath: /sse
+        sync: false  # Set manually in the dashboard
+      - key: MCP_PATH
+        value: /mcp
