@@ -1,78 +1,122 @@
 {
-  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/manifest.schema.json",
+  "$schema": "https://raw.githubusercontent.com/modelcontextprotocol/mcpb/main/schemas/mcpb-manifest-latest.schema.json",
+  "manifest_version": "0.3",
   "name": "duffel-flights",
   "display_name": "Duffel Flight Search",
-  "version": "1.0.0",
-  "description": "Search for flights, compare prices, and create bookings using the Duffel API. Includes optimization strategies to find the cheapest, fastest, or best overall flights.",
+  "version": "2.0.0",
+  "description": "Search flights, compare offers, and create bookings with the Duffel API. Includes cheapest/fastest/best optimization strategies.",
+  "long_description": "A Model Context Protocol server for the Duffel flight booking API. It exposes flight search, offer analysis, seat maps, airline reference data, flexible-date price comparison, and instant order creation. Card data is never handled by this server; use a PCI-compliant Duffel component and pass the resulting card_id.",
   "author": {
-    "name": "Your Name"
+    "name": "Caullen Omdahl",
+    "url": "https://github.com/CaullenOmdahl"
   },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/CaullenOmdahl/duffel-mcp-server"
+  },
+  "homepage": "https://github.com/CaullenOmdahl/duffel-mcp-server",
+  "support": "https://github.com/CaullenOmdahl/duffel-mcp-server/issues",
   "license": "MIT",
-  "repository": "https://github.com/your-username/flights",
-  "runtime": "python",
-  "entry_point": "server.py",
-  "configuration": {
-    "properties": {
-      "DUFFEL_API_KEY_LIVE": {
-        "type": "string",
-        "description": "Your Duffel API key (get one at duffel.com)",
-        "required": true,
-        "secret": true
+  "keywords": [
+    "mcp",
+    "duffel",
+    "flights",
+    "travel",
+    "booking"
+  ],
+  "compatibility": {
+    "platforms": [
+      "darwin",
+      "win32",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  },
+  "server": {
+    "type": "python",
+    "entry_point": "duffel_mcp/server.py",
+    "mcp_config": {
+      "command": "python",
+      "args": [
+        "-m",
+        "duffel_mcp"
+      ],
+      "env": {
+        "PYTHONPATH": "${__dirname}",
+        "DUFFEL_API_KEY_LIVE": "${user_config.duffel_api_key}"
       }
     }
   },
+  "user_config": {
+    "duffel_api_key": {
+      "type": "string",
+      "title": "Duffel API key",
+      "description": "A Duffel API key with air.offer_requests.create, air.offers.read, air.orders.create, and air.airlines.read permissions. Create one at https://dashboard.duffel.com.",
+      "required": true,
+      "sensitive": true
+    }
+  },
+  "tools_generated": false,
   "tools": [
     {
       "name": "duffel_search_flights",
-      "description": "Search for flights with optimization strategies"
+      "description": "Search flights with optimization strategies (cheapest, fastest, best, least_stops, earliest, latest)"
     },
     {
       "name": "duffel_analyze_offers",
-      "description": "Analyze and rank flight offers"
+      "description": "Analyze and rank offers from a previous search"
     },
     {
       "name": "duffel_get_offer",
-      "description": "Get details for a specific offer"
+      "description": "Get current details for a specific offer"
     },
     {
       "name": "duffel_list_offers",
-      "description": "List offers from a search"
+      "description": "List and paginate offers from an offer request"
     },
     {
       "name": "duffel_create_order",
-      "description": "Book a flight"
+      "description": "Create an instant booking with passenger and payment details"
+    },
+    {
+      "name": "duffel_get_seat_map",
+      "description": "Get seat maps and adjacent-seat suggestions for an offer"
     },
     {
       "name": "duffel_list_airlines",
-      "description": "List available airlines"
-    }
-  ],
-  "resources": [
-    {
-      "uri_template": "duffel://airlines",
-      "description": "List of all available airlines"
+      "description": "List airlines with pagination"
     },
     {
-      "uri_template": "duffel://airlines/{iata_code}",
-      "description": "Airline details by IATA code"
+      "name": "duffel_flexible_search",
+      "description": "Compare cheapest flights across a range of departure dates"
     },
     {
-      "uri_template": "duffel://places/{query}",
-      "description": "Search airports and cities"
+      "name": "duffel_search_partial",
+      "description": "Compare per-leg prices across airlines (search-only; partial offers cannot be combined into an order)"
+    },
+    {
+      "name": "duffel_get_booking_link",
+      "description": "Legacy Duffel Links booking page (existing integrations only)"
     }
   ],
+  "prompts_generated": false,
   "prompts": [
     {
       "name": "book_round_trip",
-      "description": "Guided workflow for booking round-trip flights"
+      "description": "Guided workflow for booking a round-trip flight",
+      "text": "Help me book a round-trip flight. Search proactively, present the best options with baggage and change/refund notes, and recommend one option."
     },
     {
       "name": "find_cheapest",
-      "description": "Find the most affordable flight options"
+      "description": "Find the cheapest flight across nearby dates",
+      "text": "Find the cheapest flight for my trip. Search a range of dates, compare the total cost including baggage, and explain the trade-offs."
     },
     {
       "name": "compare_options",
-      "description": "Compare and analyze multiple flight options"
+      "description": "Compare and rank flight options",
+      "text": "Compare the offers from my last flight search and rank them by price, duration, stops, and departure time."
     }
   ]
 }
